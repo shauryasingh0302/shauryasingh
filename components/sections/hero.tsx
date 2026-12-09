@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react";
 import { buttonVariants } from "@/components/ui/button";
-import { Github, Linkedin, Mail, ArrowRight } from "lucide-react";
+import { Github, Linkedin, Mail, ArrowRight, FileText } from "lucide-react";
 import { Container } from "@/components/zippystarter/container";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
@@ -23,14 +23,17 @@ function TerminalResponse({ text, onUpdate, onFinish }: { text: string; onUpdate
     const interval = setInterval(() => {
       setDisplayedText(text.slice(0, i));
       i++;
-      onUpdate?.();
       if (i > text.length) {
         clearInterval(interval);
         onFinish?.();
       }
     }, 15);
     return () => clearInterval(interval);
-  }, [text, onUpdate, onFinish]);
+  }, [text, onFinish]);
+
+  useEffect(() => {
+    onUpdate?.();
+  }, [displayedText, onUpdate]);
 
   return <span>{displayedText}</span>;
 }
@@ -46,6 +49,7 @@ export function Hero() {
   const [heroVisible, setHeroVisible] = useState(true);
   const [terminalReady, setTerminalReady] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
 
   // Stable callback to prevent TerminalResponse re-rendering when typing
   const scrollToBottom = useCallback(() => {
@@ -58,6 +62,14 @@ export function Hero() {
     setIsTyping(false);
     scrollToBottom();
   }, [scrollToBottom]);
+
+  // Ensure terminal stays scrolled to the bottom after new output or prompt mounts
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      scrollToBottom();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [terminalHistory, isProcessing, isTyping, scrollToBottom]);
   const gsapReady = useGsapReady();
 
   // GSAP entrance animation for hero content
@@ -104,20 +116,12 @@ export function Hero() {
           0.9
         );
 
-        // NOW line slides in
-        tl.fromTo(
-          ".hero-now",
-          { x: -20, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.5 },
-          1.1
-        );
-
         // CTA buttons scale up
         tl.fromTo(
           ".hero-cta",
           { y: 20, opacity: 0, scale: 0.95 },
           { y: 0, opacity: 1, scale: 1, duration: 0.6 },
-          1.2
+          1.1
         );
 
         // Terminal window slides in from right
@@ -200,12 +204,9 @@ export function Hero() {
     };
   }, []);
 
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  const handleTerminalKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== "Enter" || isProcessing) return;
-    
-    const cmd = terminalValue.trim();
+  const submitTerminalCommand = async (rawCmd: string) => {
+    if (isProcessing || isTyping) return;
+    const cmd = rawCmd.trim();
     if (!cmd) return;
 
     if (cmd.toLowerCase() === "clear") {
@@ -241,7 +242,6 @@ export function Hero() {
       return;
     }
 
-    // Ask Grok AI
     // Auto-scroll when command is submitted
     setTimeout(() => {
       if (terminalBodyRef.current) {
@@ -250,7 +250,6 @@ export function Hero() {
     }, 10);
 
     try {
-      // Authentic terminal behavior: just hang and wait for the response, no "..." indicator
       setIsProcessing(true);
 
       const res = await fetch("/api/groq", {
@@ -275,7 +274,6 @@ export function Hero() {
       });
     } finally {
       setIsProcessing(false);
-      // Ensure input scrolls into view on update
       setTimeout(() => {
         if (terminalInputRef.current) {
           terminalInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -284,10 +282,15 @@ export function Hero() {
     }
   };
 
+  const handleTerminalKeyDown = async (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== "Enter" || isProcessing) return;
+    await submitTerminalCommand(terminalValue);
+  };
+
   return (
     <div ref={heroRef}>
     <Container
-      wrapperClassName="relative min-h-screen flex items-center pt-16 overflow-hidden"
+      wrapperClassName="relative pt-24 pb-12 md:pt-28 md:pb-16 overflow-hidden"
       className="mx-auto max-w-7xl flex-1"
     >
       {/* Background Image with Overlay */}
@@ -299,16 +302,16 @@ export function Hero() {
         <ParticleNetwork />
       </div>
 
-      <div ref={heroContentRef} className="relative z-10 grid md:grid-cols-2 gap-12 items-center">
-        <div className="space-y-6">
-          <div className="hero-badge inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mt-5 md:mt-0" style={{ opacity: 0 }}>
+      <div ref={heroContentRef} className="relative z-10 grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+        <div className="flex flex-col items-start">
+          <div className="hero-badge inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mt-5 md:mt-0 mb-8" style={{ opacity: 0 }}>
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
             </span>
             OPEN TO INTERNSHIP & FULL-TIME ROLES
           </div>
-          <h1 className="text-6xl md:text-8xl font-display tracking-tighter leading-[0.9]">
+          <h1 className="text-6xl md:text-8xl font-display tracking-tighter leading-[0.9] mb-8">
             <span className="hero-heading-line inline-block" style={{ opacity: 0 }}>FULL</span>
             <br />
             <span className="hero-heading-line inline-block" style={{ opacity: 0 }}>STACK</span>
@@ -317,16 +320,12 @@ export function Hero() {
               DEV_
             </span>
           </h1>
-          <p className="hero-desc md:text-xl text-muted-foreground max-w-md leading-relaxed" style={{ opacity: 0 }}>
-            Final year Computer Science Engineering student building
-            full-stack and AI-integrated products. National-level hackathon
-            winner with a track record of shipping production-ready
-            applications.
+          <p className="hero-desc md:text-lg text-muted-foreground max-w-xl leading-relaxed mb-10" style={{ opacity: 0 }}>
+            Final-year CSE student and SIH 2025 winner with internship
+            experience building full-stack, AI, and collaborative apps with
+            React, Next.js, Node.js, TypeScript, and PostgreSQL.
           </p>
-          <p className="hero-now font-mono text-xs text-primary/80 tracking-wide" style={{ opacity: 0 }}>
-            NOW: shipping a final-year capstone project
-          </p>
-          <div className="hero-cta flex gap-4 pt-4 items-center" style={{ opacity: 0 }}>
+          <div className="hero-cta flex flex-wrap gap-4 items-center" style={{ opacity: 0 }}>
             <button
               onClick={(e) => {
                 e.preventDefault();
@@ -343,6 +342,14 @@ export function Hero() {
             >
               View projects <ArrowRight className="size-4" />
             </button>
+            <Link
+              href="/resume"
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn("uppercase", buttonVariants({ variant: "outline", size: "lg" }))}
+            >
+              <FileText className="size-4" /> Resume
+            </Link>
             <div className="flex gap-2">
               <Link
                 href="https://github.com/shauryasingh0302"
@@ -373,142 +380,169 @@ export function Hero() {
         </div>
 
         {/* Decorative Abstract Element — terminal window */}
-        <div ref={terminalContainerRef} className="hero-terminal relative h-[440px] md:h-[500px] mt-8 md:mt-0 w-full border border-border/30 bg-card/40 backdrop-blur-sm overflow-hidden" style={{ opacity: 0 }}>
-          <div className="absolute top-0 left-0 size-4 border-t-2 border-l-2 border-primary"></div>
-          <div className="absolute top-0 right-0 size-4 border-t-2 border-r-2 border-primary"></div>
-          <div className="absolute bottom-0 left-0 size-4 border-b-2 border-l-2 border-primary"></div>
-          <div className="absolute bottom-0 right-0 size-4 border-b-2 border-r-2 border-primary"></div>
+        <div className="hero-terminal relative mt-8 md:mt-0 w-full" style={{ opacity: 0 }}>
+          {/* Ambient glow behind terminal */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-3 rounded-xl bg-gradient-to-br from-primary/25 via-emerald-500/10 to-cyan-500/20 blur-2xl opacity-75"
+          />
 
-          {/* Titlebar */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-background/40">
-            <div className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-red-500/70"></span>
-              <span className="size-2.5 rounded-full bg-yellow-500/70"></span>
-              <span className="size-2.5 rounded-full bg-green-500/70"></span>
-            </div>
-            <span className="font-mono text-[11px] text-muted-foreground">
-              shaurya@dev:~
-            </span>
-            <span className="w-12"></span>
-          </div>
-
-          <div 
-            ref={terminalBodyRef}
-            data-lenis-prevent="true"
-            className="p-6 h-[calc(100%-49px)] overflow-y-auto overscroll-contain font-mono text-[13px] leading-relaxed select-text [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+          <div
+            ref={terminalContainerRef}
+            className="relative h-[440px] md:h-[500px] w-full rounded-lg border border-primary/40 bg-zinc-950/95 text-zinc-100 backdrop-blur-md overflow-hidden shadow-[0_24px_64px_-16px_rgba(0,0,0,0.7),0_0_36px_-10px_hsl(var(--primary)/0.28)]"
           >
-            <div className="term-line mb-4" style={{ animationDelay: "1.6s" }}>
-              <span className="text-primary">shaurya@dev</span>
-              <span className="text-muted-foreground">:~$</span>{" "}
-              <span
-                className="term-type text-foreground"
-                style={{ "--chars": "6ch", animationDuration: "0.4s", animationDelay: "2.0s" } as React.CSSProperties}
-              >
-                whoami
+            {/* Top accent gradient line */}
+            <div className="h-[2px] w-full bg-gradient-to-r from-primary via-emerald-400 to-cyan-400" />
+
+            {/* Titlebar */}
+            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 bg-zinc-900/90">
+              <div className="flex items-center gap-2">
+                <span className="size-2.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.6)]"></span>
+                <span className="size-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.6)]"></span>
+                <span className="size-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]"></span>
+              </div>
+              <span className="font-mono text-[11px] text-zinc-400 tracking-wide">
+                shaurya@dev:~
               </span>
-            </div>
-            <div
-              className="term-line mb-4 pl-0 text-foreground"
-              style={{ animationDelay: "2.4s" }}
-            >
-              Shaurya Singh —{" "}
-              <span className="text-primary">Full-Stack Developer</span>
+              <span className="w-12"></span>
             </div>
 
-            <div className="term-line mb-4" style={{ animationDelay: "2.9s" }}>
-              <span className="text-primary">shaurya@dev</span>
-              <span className="text-muted-foreground">:~$</span>{" "}
-              <span
-                className="term-type text-foreground"
-                style={{ "--chars": "12ch", animationDuration: "0.6s", animationDelay: "2.9s" } as React.CSSProperties}
-              >
-                cat now.json
-              </span>
-            </div>
-            <div
-              className="term-line mb-4 pl-4 text-muted-foreground"
-              style={{ animationDelay: "3.7s" }}
+            <div 
+              ref={terminalBodyRef}
+              data-lenis-prevent="true"
+              className="p-6 h-[calc(100%-51px)] overflow-y-auto overscroll-contain font-mono text-[13px] leading-relaxed select-text [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
             >
-              <div>{"{"}</div>
-              <div>
-                {"  "}{"\u0022building\u0022"}:{" "}
-                <span className="text-primary">
-                  {"\u0022AI-integrated full-stack apps\u0022"}
+              <div className="term-line mb-4" style={{ animationDelay: "1.6s" }}>
+                <span className="text-emerald-400 font-semibold">shaurya@dev</span>
+                <span className="text-zinc-500">:~$</span>{" "}
+                <span
+                  className="term-type text-zinc-100"
+                  style={{ "--chars": "6ch", animationDuration: "0.4s", animationDelay: "2.0s" } as React.CSSProperties}
+                >
+                  whoami
                 </span>
-                ,
               </div>
-              <div>
-                {"  "}{"\u0022exploring\u0022"}: [
-                <span className="text-primary">
-                  {"\u0022Vector DBs\u0022"}, {"\u0022Applied AI Applications\u0022"}
-                </span>
-                ]
-              </div>
-              <div>{"}"}</div>
-            </div>
-
-            <div className="term-line mb-4" style={{ animationDelay: "4.2s" }}>
-              <span className="text-primary">shaurya@dev</span>
-              <span className="text-muted-foreground">:~$</span>{" "}
-              <span
-                className="term-type text-foreground"
-                style={{ "--chars": "12ch", animationDuration: "0.6s", animationDelay: "4.3s" } as React.CSSProperties}
+              <div
+                className="term-line mb-4 pl-0 text-zinc-200"
+                style={{ animationDelay: "2.4s" }}
               >
-                ls projects/
-              </span>
-            </div>
-            <div
-              className="term-line mb-4 pl-0 text-primary"
-              style={{ animationDelay: "5.0s" }}
-            >
-              slate/&nbsp;&nbsp;kortex/&nbsp;&nbsp;execos/&nbsp;&nbsp;navjivan/
-            </div>
-
-            <div
-              className="term-line"
-              style={{ animationDelay: "5.4s" }}
-              onClick={() => terminalInputRef.current?.focus()}
-            >
-              {terminalHistory.map((entry, i) => (
-              <div key={i} className="mb-4">
-                <div className="flex gap-2 text-muted-foreground">
-                  <span className="text-primary font-bold">shaurya@dev:~$</span>
-                  <span>{entry.command}</span>
-                </div>
-                {entry.response && (
-                  <div className="mt-1 text-foreground/90 whitespace-pre-wrap pl-2 border-l border-primary/30 ml-1">
-                    <TerminalResponse 
-                      text={entry.response} 
-                      onUpdate={scrollToBottom} 
-                      onFinish={handleTypingFinish}
-                    />
-                  </div>
-                )}
+                Shaurya Singh —{" "}
+                <span className="text-cyan-400 font-medium">Full-Stack Developer</span>
               </div>
-            ))}
-            
-            {(!isProcessing && !isTyping) && (
-              <div className="flex gap-2 items-center text-muted-foreground mt-4">
-                <span className="text-primary font-bold shrink-0">shaurya@dev:~$</span>
-                <div className="relative flex-1 min-h-[1em]">
-                  <input
-                    ref={terminalInputRef}
-                    type="text"
-                    value={terminalValue}
-                    onChange={(e) => setTerminalValue(e.target.value)}
-                    onKeyDown={handleTerminalKeyDown}
-                    placeholder="try asking anything"
-                    spellCheck="false"
-                    autoComplete="off"
-                    className="relative z-10 w-full bg-transparent border-none outline-none text-transparent caret-transparent font-mono text-[13px] placeholder:text-muted-foreground/50"
-                  />
-                  <span className="absolute inset-0 flex items-center whitespace-pre font-mono text-[13px] text-foreground pointer-events-none">
-                    {terminalValue}
-                    <span className="cursor-block">▌</span>
+
+              <div className="term-line mb-4" style={{ animationDelay: "2.9s" }}>
+                <span className="text-emerald-400 font-semibold">shaurya@dev</span>
+                <span className="text-zinc-500">:~$</span>{" "}
+                <span
+                  className="term-type text-zinc-100"
+                  style={{ "--chars": "12ch", animationDuration: "0.6s", animationDelay: "2.9s" } as React.CSSProperties}
+                >
+                  cat now.json
+                </span>
+              </div>
+              <div
+                className="term-line mb-4 pl-4 text-zinc-400"
+                style={{ animationDelay: "3.7s" }}
+              >
+                <div>{"{"}</div>
+                <div>
+                  {"  "}<span className="text-sky-300">{"\u0022building\u0022"}</span>:{" "}
+                  <span className="text-amber-300">
+                    {"\u0022AI-integrated full-stack apps\u0022"}
                   </span>
+                  ,
                 </div>
+                <div>
+                  {"  "}<span className="text-sky-300">{"\u0022exploring\u0022"}</span>: [
+                  <span className="text-amber-300">
+                    {"\u0022Vector DBs\u0022"}, {"\u0022Applied AI Applications\u0022"}
+                  </span>
+                  ]
+                </div>
+                <div>{"}"}</div>
               </div>
-            )}
+
+              <div className="term-line mb-4" style={{ animationDelay: "4.2s" }}>
+                <span className="text-emerald-400 font-semibold">shaurya@dev</span>
+                <span className="text-zinc-500">:~$</span>{" "}
+                <span
+                  className="term-type text-zinc-100"
+                  style={{ "--chars": "12ch", animationDuration: "0.6s", animationDelay: "4.3s" } as React.CSSProperties}
+                >
+                  ls projects/
+                </span>
+              </div>
+              <div
+                className="term-line mb-4 pl-0 text-cyan-400 font-medium"
+                style={{ animationDelay: "5.0s" }}
+              >
+                execos/&nbsp;&nbsp;kortex/&nbsp;&nbsp;slate/
+              </div>
+
+              <div
+                className="term-line"
+                style={{ animationDelay: "5.4s" }}
+                onClick={() => terminalInputRef.current?.focus()}
+              >
+                {terminalHistory.map((entry, i) => (
+                <div key={i} className="mb-4">
+                  <div className="flex gap-2 text-zinc-300">
+                    <span className="text-emerald-400 font-semibold">shaurya@dev:~$</span>
+                    <span>{entry.command}</span>
+                  </div>
+                  {entry.response && (
+                    <div className="mt-1 text-zinc-200 whitespace-pre-wrap pl-2 border-l-2 border-emerald-500/40 ml-1">
+                      <TerminalResponse 
+                        text={entry.response} 
+                        onUpdate={scrollToBottom} 
+                        onFinish={handleTypingFinish}
+                      />
+                    </div>
+                  )}
+                </div>
+              ))}
+              
+              {(!isProcessing && !isTyping) && (
+                <>
+                  <div className="flex flex-wrap items-center gap-1.5 mt-3 mb-2">
+                    <span className="text-[10px] text-zinc-500 mr-1">try:</span>
+                    {["projects", "experience", "sih 2025", "skills"].map((chip) => (
+                      <button
+                        key={chip}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          submitTerminalCommand(chip);
+                        }}
+                        className="px-2 py-0.5 text-[11px] font-mono rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400 transition-colors cursor-pointer"
+                      >
+                        {chip}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="flex gap-2 items-center text-zinc-400 mt-2">
+                    <span className="text-emerald-400 font-semibold shrink-0">shaurya@dev:~$</span>
+                  <div className="relative flex-1 min-h-[1em]">
+                    <input
+                      ref={terminalInputRef}
+                      type="text"
+                      value={terminalValue}
+                      onChange={(e) => setTerminalValue(e.target.value)}
+                      onKeyDown={handleTerminalKeyDown}
+                      placeholder="try asking anything"
+                      spellCheck="false"
+                      autoComplete="off"
+                      className="relative z-10 w-full bg-transparent border-none outline-none text-transparent caret-transparent font-mono text-[13px] placeholder:text-zinc-600"
+                    />
+                    <span className="absolute inset-0 flex items-center whitespace-pre font-mono text-[13px] text-zinc-100 pointer-events-none">
+                      {terminalValue}
+                      <span className="cursor-block text-emerald-400">▌</span>
+                    </span>
+                  </div>
+                  </div>
+                </>
+              )}
+              </div>
             </div>
           </div>
         </div>

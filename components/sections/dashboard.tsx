@@ -5,6 +5,7 @@ import useSWR from "swr";
 import { Music, Code2, Github } from "lucide-react";
 import { GitHubCalendar } from "react-github-calendar";
 import { useGsapReady } from "@/components/gsap/gsap-provider";
+import { SpotlightCard } from "@/components/ui/spotlight-card";
 import { useTheme } from "next-themes";
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
@@ -162,7 +163,7 @@ export function Dashboard() {
           <div className="dashboard-grid grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
             <div className="md:col-span-1 flex flex-col gap-4 sm:gap-6">
               {/* Sample music card */}
-              <div className="dashboard-card border border-border/50 bg-card/30 backdrop-blur-sm p-4 sm:p-6 relative overflow-hidden group hover:bg-card/40 transition-colors" style={{ opacity: 0 }}>
+              <SpotlightCard className="dashboard-card border border-border/50 bg-card/30 backdrop-blur-sm p-4 sm:p-6 relative overflow-hidden group hover:bg-card/40 hover:border-primary/40 transition-colors" style={{ opacity: 0 }}>
                 <div className="flex items-center justify-between mb-6 relative z-10">
                   <h3 className="font-mono text-sm text-muted-foreground flex items-center gap-2">
                     <Music className="size-4" /> 
@@ -184,17 +185,17 @@ export function Dashboard() {
                   </div>
                 </a>
                 <div className="absolute -top-10 -right-10 size-40 bg-primary/10 rounded-full blur-[50px] pointer-events-none"></div>
-              </div>
+              </SpotlightCard>
 
               {/* WakaTime Card */}
-              <div className="dashboard-card border border-border/50 bg-card/30 backdrop-blur-sm p-4 sm:p-6 relative overflow-hidden flex-1 group hover:bg-card/40 transition-colors" style={{ opacity: 0 }}>
+              <SpotlightCard className="dashboard-card border border-border/50 bg-card/30 backdrop-blur-sm p-4 sm:p-6 relative overflow-hidden flex-1 group hover:bg-card/40 hover:border-primary/40 transition-colors" style={{ opacity: 0 }}>
                 <div className="flex items-center justify-between mb-6 relative z-10">
                   <h3 className="font-mono text-sm text-muted-foreground flex items-center gap-2">
                     <Code2 className="size-4" /> 
                     ALL-TIME CODING
                   </h3>
                   <span className="text-[10px] text-muted-foreground font-mono hidden sm:inline-block">
-                    since 1 Aug 2026
+                    since 1 Dec 2026
                   </span>
                 </div>
                 
@@ -202,7 +203,7 @@ export function Dashboard() {
                   {wakatime && !wakatime.error ? (
                     <div className="flex flex-col gap-4">
                       <div className="flex items-baseline gap-2 mb-2">
-                        <span className="text-2xl sm:text-3xl font-bold tracking-tighter">{wakatime.human_readable_total_including_other_language || wakatime.human_readable_total || "0 hrs"}</span>
+                        <span className="text-2xl sm:text-3xl font-bold tracking-tighter text-primary">{wakatime.human_readable_total_including_other_language || wakatime.human_readable_total || "0 hrs"}</span>
                       </div>
                       <div className="space-y-3">
                         {wakatime.languages?.slice(0, 3).map((lang: any) => (
@@ -227,11 +228,11 @@ export function Dashboard() {
                     </div>
                   )}
                 </div>
-              </div>
+              </SpotlightCard>
             </div>
 
             {/* GitHub Card */}
-            <div className="dashboard-card md:col-span-2 border border-border/50 bg-card/30 backdrop-blur-sm p-4 sm:p-6 relative overflow-hidden group hover:bg-card/40 transition-colors flex flex-col" style={{ opacity: 0 }}>
+            <SpotlightCard className="dashboard-card md:col-span-2 border border-border/50 bg-card/30 backdrop-blur-sm p-4 sm:p-6 relative overflow-hidden group hover:bg-card/40 hover:border-primary/40 transition-colors flex flex-col" style={{ opacity: 0 }}>
               <div className="flex items-center justify-between mb-6 relative z-10">
                 <h3 className="font-mono text-sm text-muted-foreground flex items-center gap-2">
                   <Github className="size-4" /> 
@@ -265,7 +266,7 @@ export function Dashboard() {
               </div>
               
               <div className="absolute -bottom-20 -left-20 size-64 bg-primary/5 rounded-full blur-[80px] pointer-events-none"></div>
-            </div>
+            </SpotlightCard>
           </div>
         </div>
       </div>

@@ -55,7 +55,7 @@ export function SearchOverlay({
         </div>
 
         {/* ── Results ── */}
-        <div className="overflow-y-auto" style={{ maxHeight: "32.5rem" }}>
+        <div data-lenis-prevent="true" className="overflow-y-auto overscroll-contain" style={{ maxHeight: "32.5rem" }}>
           {searchQuery.trim() && safeSections.every((s) => s.items.length === 0) ? (
             <div className="px-5 py-10 text-center text-sm font-mono text-muted-foreground">
               No results for &ldquo;{searchQuery}&rdquo;

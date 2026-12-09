@@ -52,16 +52,20 @@ export default function Home() {
   const flatItems: SearchItem[] = activeSections.flatMap((s) => s.items);
 
   useEffect(() => {
+    const lenis = (window as any).lenis;
     if (searchOpen) {
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
+      lenis?.stop();
     } else {
-      document.body.style.overflow = "unset";
-      document.documentElement.style.overflow = "unset";
+      document.body.style.overflow = "";
+      document.documentElement.style.overflow = "";
+      lenis?.start();
     }
     return () => { 
-      document.body.style.overflow = "unset"; 
-      document.documentElement.style.overflow = "unset";
+      document.body.style.overflow = ""; 
+      document.documentElement.style.overflow = "";
+      lenis?.start();
     };
   }, [searchOpen]);
 

@@ -4,11 +4,12 @@ import { projects, skills, blogPosts } from '@/lib/portfolio-data';
 const portfolioContext = `
 SHAURYA SINGH - TERMINAL PROFILE DATA
 ======================================
-Summary: Pre-final year Computer Science Engineering student with hands-on experience in full-stack development, RESTful API design, and scalable backend systems. Proficient in JavaScript, React.js, Next.js, Node.js, MongoDB, and PostgreSQL. National-level hackathon winner with demonstrated ability to ship AI-integrated, production-ready applications. Seeking software engineering internship or entry-level full-stack development roles.
+Summary: Final-year Computer Science student and Smart India Hackathon 2025 winner with internship experience developing application features and user interfaces. Builds full-stack applications using React, Next.js, Node.js, TypeScript, and PostgreSQL, including AI and collaborative tools.
 
 Contact:
 - GitHub: https://github.com/shauryasingh0302
 - LinkedIn: https://linkedin.com/in/shauryasingh0302
+- Website: https://shauryasingh.dev
 - Email: shauryasingh0302@icloud.com
 - Phone: 9140861921
 
@@ -17,26 +18,32 @@ Education:
 - Class 12th, CBSE Board (2022) | 88.4%
 - Class 10th, CBSE Board (2020) | 93%
 
-Experience:
-- Web Developer & Video Editor @ Google Developer Groups (GDG) Noida (2025 - Present)
-  Develop/maintain community website, ship features, edit promotional/recap videos for developer meetups.
+Work Experience:
+- Developer & Product Manager Intern @ SPACENOS (July 2026 - Nov 2026)
+  Developed features and user interfaces for a parental control application, translating product requirements into functional screens and application workflows. Contributed to feature planning and prioritization.
+
+Volunteering:
+- Web Developer & Video Editor @ Google Developer Groups Noida (July 2025 - Present)
+  Develop/maintain GDG Noida community website, refine UIs, resolve bugs, create promotional/recap videos, and coordinate event logistics.
+- Graphics & Technical Lead @ GeeksforGeeks ABESEC & CodeChef ABESEC (Sep 2025 - Oct 2026)
+  Organized technical events and hackathons, providing graphic design and technical support for student chapters.
 
 Achievements:
-- Smart India Hackathon 2025 Winner (National Level) for 'Navjivan', an AI-powered smoking cessation platform.
+- Smart India Hackathon 2025 Winner (National Level) — collaborated with a team to build and present a working AI-based prototype to a panel of judges.
 
 Projects:
-1. Slate - Real-Time Collaborative Workspace SaaS (WebSockets, Next.js, Drizzle ORM, Clerk).
-2. Kortex - AI-Powered Document Chat Platform (RAG, LangChain, Pinecone, Gemini API, Next.js, Supabase).
-3. ExecOS - Autonomous AI Executive Assistant (Vercel AI SDK, Groq, Google APIs, Drizzle ORM).
-4. Navjivan (SIH 2025 Winner) - AI Smoking Cessation & Wellness Platform (React Native, Node.js, Pinecone, Gemini).
+1. ExecOS - Autonomous AI Executive Assistant (Gmail, Google Calendar, schema-validated LLM output, AES-256-GCM encrypted OAuth, PostgreSQL action logs).
+2. Kortex - AI-Powered Document Chat Platform (Next.js, TypeScript, RAG with Pinecone, streamed responses, PostgreSQL history, Stripe webhook-driven subscriptions).
+3. Slate - Real-Time Collaborative Workspace SaaS (block-based editor, nested documents, Convex, Yjs CRDTs, IndexedDB persistence, permissions, comments, recursive archive recovery).
 
 Skills:
-- Languages: Java, JavaScript (ES6+), TypeScript, SQL
-- Backend: Node.js, Express.js, REST APIs, JWT, bcryptjs
-- Databases: MongoDB, PostgreSQL, Prisma, Drizzle, Pinecone
-- Frontend: React.js, Next.js, HTML, CSS, Tailwind CSS
-- AI: Generative AI, LangChain, RAG Pipelines
-- Tools: Git, GitHub, Postman, Supabase, Cloudinary, Clerk
+- Languages: JavaScript (ES6+), TypeScript, Java, SQL
+- Frontend: React, Next.js, HTML, CSS, Tailwind CSS
+- Backend: Node.js, Express.js
+- Databases & ORM: PostgreSQL, MongoDB, Prisma & Drizzle ORMs
+- AI: Retrieval-Augmented Generation (RAG), Vercel AI SDK
+- Tools: Git, GitHub, Postman
+- Problem Solving: Solved 200+ questions on LeetCode & 150+ on CodeChef
 `;
 
 const systemPrompt = `You are a strict CLI (Command Line Interface) terminal connected to Shaurya Singh's mainframe. 

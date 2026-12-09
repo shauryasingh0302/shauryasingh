@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Code2, Database, Cpu, Terminal, Network, FileSearch, Box, Palette } from "lucide-react";
 import { Container } from "@/components/zippystarter/container";
 import { skills } from "@/lib/portfolio-data";
@@ -10,9 +10,45 @@ import { InteractiveSkillBox } from "@/components/ui/interactive-skill-box";
 
 import { InteractiveFlow } from "@/components/ui/interactive-flow";
 
+const SKILL_PILLARS = [
+  {
+    id: "clean_code",
+    label: "CLEAN_CODE",
+    icon: Code2,
+    matches: ["React", "Next.js", "TypeScript", "JavaScript (ES6+)", "Tailwind CSS", "HTML5", "CSS3", "Framer Motion", "Shadcn/UI", "Java", "Git", "GitHub"],
+  },
+  {
+    id: "scalable_db",
+    label: "SCALABLE_DB",
+    icon: Database,
+    matches: ["PostgreSQL", "MongoDB", "Prisma ORM", "Drizzle ORM", "SQL", "Convex", "Pinecone", "Node.js", "Express.js", "REST APIs"],
+  },
+  {
+    id: "gen_ai",
+    label: "GEN_AI",
+    icon: Cpu,
+    matches: ["Vercel AI SDK", "RAG", "Pinecone", "Next.js", "TypeScript", "Node.js"],
+  },
+  {
+    id: "rag_pipelines",
+    label: "RAG_PIPELINES",
+    icon: Terminal,
+    matches: ["RAG", "Pinecone", "PostgreSQL", "Vercel AI SDK", "REST APIs", "Postman"],
+  },
+] as const;
+
+type PillarId = (typeof SKILL_PILLARS)[number]["id"];
+
 export function Skills() {
   const sectionRef = useRef<HTMLDivElement>(null);
   const gsapReady = useGsapReady();
+  const [pinnedPillar, setPinnedPillar] = useState<PillarId | null>(null);
+  const [hoveredPillar, setHoveredPillar] = useState<PillarId | null>(null);
+
+  const activePillarId = pinnedPillar ?? hoveredPillar;
+  const activeMatches = activePillarId
+    ? SKILL_PILLARS.find((p) => p.id === activePillarId)?.matches ?? []
+    : null;
 
   useEffect(() => {
     if (!gsapReady || !sectionRef.current) return;
@@ -124,7 +160,9 @@ export function Skills() {
       id="skills"
       className="py-16 md:py-24 border-t border-border relative overflow-hidden flex flex-col bg-background"
     >
-      <InteractiveFlow />
+      <div className="opacity-50 pointer-events-none">
+        <InteractiveFlow />
+      </div>
       <div className="mx-auto max-w-7xl w-full px-6 flex-1 relative z-10">
         <div ref={sectionRef} className="grid md:grid-cols-12 gap-8 lg:gap-12 relative z-10 pointer-events-none [&>*]:pointer-events-auto">
           {/* Visual Connector implemented via border on desktop */}
@@ -137,23 +175,43 @@ export function Skills() {
               Always learning, always evolving.
             </p>
             <div className="skills-icon-grid grid grid-cols-2 gap-4">
-              <InteractiveSkillBox className="skills-icon-box hover:border-primary/50 transition-colors" style={{ opacity: 0 }}>
-                <Code2 className="h-8 w-8 mb-2 text-primary group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-xs">CLEAN_CODE</span>
-              </InteractiveSkillBox>
-              <InteractiveSkillBox className="skills-icon-box hover:border-primary/50 transition-colors" style={{ opacity: 0 }}>
-                <Database className="h-8 w-8 mb-2 text-primary group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-xs">SCALABLE_DB</span>
-              </InteractiveSkillBox>
-              <InteractiveSkillBox className="skills-icon-box hover:border-primary/50 transition-colors" style={{ opacity: 0 }}>
-                <Cpu className="h-8 w-8 mb-2 text-primary group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-xs">GEN_AI</span>
-              </InteractiveSkillBox>
-              <InteractiveSkillBox className="skills-icon-box hover:border-primary/50 transition-colors" style={{ opacity: 0 }}>
-                <Terminal className="h-8 w-8 mb-2 text-primary group-hover:scale-110 transition-transform" />
-                <span className="font-mono text-xs">RAG_PIPELINES</span>
-              </InteractiveSkillBox>
+              {SKILL_PILLARS.map((pillar) => {
+                const Icon = pillar.icon;
+                const isSelected = activePillarId === pillar.id;
+                const isPinned = pinnedPillar === pillar.id;
+                return (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    onClick={() => setPinnedPillar((prev) => (prev === pillar.id ? null : pillar.id))}
+                    onMouseEnter={() => setHoveredPillar(pillar.id)}
+                    onMouseLeave={() => setHoveredPillar(null)}
+                    className="text-left cursor-pointer"
+                    aria-pressed={isPinned}
+                  >
+                    <InteractiveSkillBox
+                      className={`skills-icon-box transition-all ${
+                        isSelected
+                          ? "border-primary bg-primary/10 shadow-[0_0_20px_hsl(var(--primary)/0.15)]"
+                          : "hover:border-primary/50"
+                      }`}
+                      style={{ opacity: 0 }}
+                    >
+                      <Icon className={`h-8 w-8 mb-2 transition-transform ${isSelected ? "text-primary scale-110" : "text-primary group-hover:scale-110"}`} />
+                      <span className="font-mono text-xs flex items-center justify-between w-full">
+                        <span>{pillar.label}</span>
+                        {isPinned && <span className="size-1.5 rounded-full bg-primary" />}
+                      </span>
+                    </InteractiveSkillBox>
+                  </button>
+                );
+              })}
             </div>
+            <p className="mt-3 font-mono text-[11px] text-muted-foreground/70">
+              {pinnedPillar
+                ? "Click active tile again to clear filter."
+                : "Hover or click a focus area to highlight skills."}
+            </p>
             {/* Vertical divider line */}
             <div className="hidden md:block absolute top-0 bottom-0 right-0 w-px bg-border" />
           </div>
@@ -179,13 +237,20 @@ export function Skills() {
                       else if (skill.icon === "Palette") LucideIcon = Palette;
                     }
 
+                    const isHighlighted = activeMatches ? (activeMatches as readonly string[]).includes(skill.name) : false;
+                    const isDimmed = activeMatches !== null && !isHighlighted;
+
                     return (
                       <div
                         key={sIdx}
                         className={`skill-item flex items-center gap-2 group px-3 py-1.5 rounded-full border transition-all duration-200 hover:scale-[1.03] ${
-                          skillGroup.isLearning
-                            ? "border-border/40 border-dashed bg-secondary/5 hover:bg-foreground/5 hover:border-primary/40 hover:shadow-[0_0_15px_rgba(255,255,255,0.05)] opacity-80 hover:opacity-100"
-                            : "border-border/50 bg-secondary/10 hover:bg-foreground/5 hover:border-primary/50 hover:shadow-[0_0_15px_rgba(255,255,255,0.05)]"
+                          isHighlighted
+                            ? "border-primary bg-primary/10 shadow-[0_0_15px_hsl(var(--primary)/0.18)]"
+                            : isDimmed
+                              ? "border-border/30 bg-secondary/5 opacity-30"
+                              : skillGroup.isLearning
+                                ? "border-border/40 border-dashed bg-secondary/5 hover:bg-foreground/5 hover:border-primary/40 hover:shadow-[0_0_15px_rgba(255,255,255,0.05)] opacity-80 hover:opacity-100"
+                                : "border-border/50 bg-secondary/10 hover:bg-foreground/5 hover:border-primary/50 hover:shadow-[0_0_15px_rgba(255,255,255,0.05)]"
                         }`}
                         style={{ opacity: 0 }}
                       >
