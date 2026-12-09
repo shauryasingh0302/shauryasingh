@@ -15,23 +15,17 @@ export function ParticleNetwork() {
     if (!ctx) return;
 
     let particles: Particle[] = [];
-    let animationFrameId: number;
-    
-    // Config
-    // Use fewer particles on mobile devices to save performance and reduce visual clutter
-    const isMobile = window.innerWidth < 768;
-    const particleCount = isMobile ? 60 : 120;
-    const connectionDistance = isMobile ? 100 : 150;
+    let animationFrameId = 0;
+    let width = 0;
+    let height = 0;
+
     const mouseRadius = 200;
     const isDark = resolvedTheme === "dark";
-    
-    // Using the primary color roughly. We can extract it from CSS variables, 
-    // but for canvas, it's easier to use a solid hex or rgba based on theme.
-    // The current primary is an OKLCH vibrant green, so we use a similar hex or rgba for drawing.
+
     const particleColor = isDark ? "rgba(167, 243, 208, 0.4)" : "rgba(0, 0, 0, 0.15)";
     const lineColor = isDark ? "rgba(167, 243, 208, " : "rgba(0, 0, 0, ";
 
-    let mouse = {
+    const mouse = {
       x: -1000,
       y: -1000,
       clientX: -1000,
@@ -46,32 +40,40 @@ export function ParticleNetwork() {
       size: number;
 
       constructor() {
-        this.x = Math.random() * window.innerWidth;
-        this.y = Math.random() * window.innerHeight;
-        this.vx = (Math.random() - 0.5) * 1.5; // slight drift
-        this.vy = (Math.random() - 0.5) * 1.5;
+        this.x = Math.random() * width;
+        this.y = Math.random() * height;
+        this.vx = (Math.random() - 0.5) * 1.2;
+        this.vy = (Math.random() - 0.5) * 1.2;
         this.size = Math.random() * 2 + 1;
       }
 
       update() {
-        // Bounce off edges (using CSS pixel dimensions, not physical canvas size)
-        if (this.x < 0 || this.x > window.innerWidth) this.vx *= -1;
-        if (this.y < 0 || this.y > window.innerHeight) this.vy *= -1;
+        if (this.x < 0) {
+          this.x = 0;
+          this.vx *= -1;
+        } else if (this.x > width) {
+          this.x = width;
+          this.vx *= -1;
+        }
+        if (this.y < 0) {
+          this.y = 0;
+          this.vy *= -1;
+        } else if (this.y > height) {
+          this.y = height;
+          this.vy *= -1;
+        }
 
         // Mouse interaction (repel)
         const dx = mouse.x - this.x;
         const dy = mouse.y - this.y;
         const distance = Math.sqrt(dx * dx + dy * dy);
 
-        if (distance < mouseRadius && mouse.x !== -1000) {
+        if (distance < mouseRadius && mouse.x !== -1000 && distance > 0) {
           const forceDirectionX = dx / distance;
           const forceDirectionY = dy / distance;
           const force = (mouseRadius - distance) / mouseRadius;
-          const pushX = forceDirectionX * force * -5;
-          const pushY = forceDirectionY * force * -5;
-          
-          this.x += pushX;
-          this.y += pushY;
+          this.x += forceDirectionX * force * -5;
+          this.y += forceDirectionY * force * -5;
         }
 
         this.x += this.vx;
@@ -86,45 +88,53 @@ export function ParticleNetwork() {
       }
     }
 
-    const init = () => {
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
-      ctx.scale(dpr, dpr);
-      
-      const currentIsMobile = window.innerWidth < 768;
-      // Decreased particle count as per user request
-      const currentParticleCount = currentIsMobile ? 90 : 150;
-      const currentConnectionDistance = currentIsMobile ? 120 : 200;
-      
-      particles = [];
-      for (let i = 0; i < currentParticleCount; i++) {
-        particles.push(new Particle());
+    const syncSize = (resetParticles: boolean) => {
+      const parent = canvas.parentElement;
+      const nextWidth = parent ? parent.clientWidth : window.innerWidth;
+      const nextHeight = parent ? parent.clientHeight : window.innerHeight;
+      if (!nextWidth || !nextHeight) return;
+
+      const widthChanged = Math.abs(nextWidth - width) > 2;
+      width = nextWidth;
+      height = nextHeight;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const currentIsMobile = width < 768;
+      const targetCount = currentIsMobile ? 55 : 120;
+
+      if (resetParticles || particles.length === 0 || (widthChanged && Math.abs(particles.length - targetCount) > 10)) {
+        particles = [];
+        for (let i = 0; i < targetCount; i++) {
+          particles.push(new Particle());
+        }
+      } else {
+        // Clamp existing particles instead of resetting on mobile address-bar resize
+        for (const p of particles) {
+          if (p.x > width) p.x = Math.random() * width;
+          if (p.y > height) p.y = Math.random() * height;
+        }
       }
     };
 
     const animate = () => {
       updateMousePosition();
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      
-      const currentIsMobile = window.innerWidth < 768;
-      const currentConnectionDistance = currentIsMobile ? 100 : 150;
+      ctx.clearRect(0, 0, width, height);
+
+      const currentIsMobile = width < 768;
+      const currentConnectionDistance = currentIsMobile ? 105 : 150;
 
       for (let i = 0; i < particles.length; i++) {
         particles[i].update();
         particles[i].draw();
 
-        // Draw connections
         for (let j = i + 1; j < particles.length; j++) {
           const dx = particles[i].x - particles[j].x;
           const dy = particles[i].y - particles[j].y;
 
-          // Bounding-box reject before the sqrt. A pair further apart than the
-          // threshold on either axis can never be within it, so this skips the
-          // square root for the large majority of pairs without changing which
-          // connections get drawn.
           if (dx > currentConnectionDistance || dx < -currentConnectionDistance) continue;
           if (dy > currentConnectionDistance || dy < -currentConnectionDistance) continue;
 
@@ -144,15 +154,6 @@ export function ParticleNetwork() {
       animationFrameId = requestAnimationFrame(animate);
     };
 
-    init();
-    animate();
-
-    const handleResize = () => {
-      init();
-    };
-
-    // Reading layout here would force a synchronous reflow on every
-    // pointer/scroll event; the frame loop calls this once per frame instead.
     function updateMousePosition() {
       if (!canvas || mouse.clientX === -1000) return;
       const rect = canvas.getBoundingClientRect();
@@ -172,13 +173,22 @@ export function ParticleNetwork() {
       }
     };
 
-    
     const handleMouseLeave = () => {
       mouse.x = -1000;
       mouse.y = -1000;
       mouse.clientX = -1000;
       mouse.clientY = -1000;
     };
+
+    syncSize(true);
+    animate();
+
+    const resizeObserver = new ResizeObserver(() => {
+      syncSize(false);
+    });
+    if (canvas.parentElement) {
+      resizeObserver.observe(canvas.parentElement);
+    }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -194,10 +204,8 @@ export function ParticleNetwork() {
       { threshold: 0 }
     );
 
-    init();
     observer.observe(canvas);
 
-    window.addEventListener("resize", handleResize);
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("touchstart", handleTouch, { passive: true });
     window.addEventListener("touchmove", handleTouch, { passive: true });
@@ -205,8 +213,8 @@ export function ParticleNetwork() {
     window.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
+      resizeObserver.disconnect();
       observer.disconnect();
-      window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("touchstart", handleTouch);
       window.removeEventListener("touchmove", handleTouch);
