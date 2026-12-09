@@ -290,7 +290,7 @@ export function Hero() {
   return (
     <div ref={heroRef}>
     <Container
-      wrapperClassName="relative pt-24 pb-12 md:pt-28 md:pb-16 overflow-hidden"
+      wrapperClassName="relative pt-20 pb-10 md:pt-28 md:pb-16 overflow-hidden"
       className="mx-auto max-w-7xl flex-1"
     >
       {/* Background Image with Overlay */}
@@ -302,16 +302,16 @@ export function Hero() {
         <ParticleNetwork />
       </div>
 
-      <div ref={heroContentRef} className="relative z-10 grid md:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <div ref={heroContentRef} className="relative z-10 grid md:grid-cols-2 gap-8 md:gap-12 lg:gap-20 items-center">
         <div className="flex flex-col items-start">
-          <div className="hero-badge inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-xs font-mono mt-5 md:mt-0 mb-8" style={{ opacity: 0 }}>
+          <div className="hero-badge inline-flex items-center gap-2 px-3 py-1 rounded-full border border-primary/30 bg-primary/5 text-primary text-[11px] sm:text-xs font-mono mt-2 md:mt-0 mb-5 sm:mb-8" style={{ opacity: 0 }}>
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
             </span>
             OPEN TO INTERNSHIP & FULL-TIME ROLES
           </div>
-          <h1 className="text-6xl md:text-8xl font-display tracking-tighter leading-[0.9] mb-8">
+          <h1 className="text-5xl sm:text-6xl md:text-8xl font-display tracking-tighter leading-[0.9] mb-5 sm:mb-8">
             <span className="hero-heading-line inline-block" style={{ opacity: 0 }}>FULL</span>
             <br />
             <span className="hero-heading-line inline-block" style={{ opacity: 0 }}>STACK</span>
@@ -320,7 +320,7 @@ export function Hero() {
               DEV_
             </span>
           </h1>
-          <p className="hero-desc md:text-lg text-muted-foreground max-w-xl leading-relaxed mb-10" style={{ opacity: 0 }}>
+          <p className="hero-desc text-sm sm:text-base md:text-lg text-muted-foreground max-w-xl leading-relaxed mb-6 sm:mb-10" style={{ opacity: 0 }}>
             Final-year CSE student and SIH 2025 winner with internship
             experience building full-stack, AI, and collaborative apps with
             React, Next.js, Node.js, TypeScript, and PostgreSQL.
@@ -389,13 +389,13 @@ export function Hero() {
 
           <div
             ref={terminalContainerRef}
-            className="relative h-[440px] md:h-[500px] w-full rounded-lg border border-zinc-700/80 bg-zinc-950/95 text-zinc-100 backdrop-blur-md overflow-hidden shadow-[0_24px_64px_-16px_rgba(0,0,0,0.75),0_0_32px_-12px_rgba(255,255,255,0.12)]"
+            className="relative flex flex-col min-h-[420px] max-h-[580px] md:h-[500px] md:max-h-none w-full rounded-lg border border-zinc-700/80 bg-zinc-950/95 text-zinc-100 backdrop-blur-md overflow-hidden shadow-[0_24px_64px_-16px_rgba(0,0,0,0.75),0_0_32px_-12px_rgba(255,255,255,0.12)]"
           >
             {/* Top accent gradient line */}
-            <div className="h-[1px] w-full bg-gradient-to-r from-zinc-600 via-zinc-200 to-zinc-600" />
+            <div className="h-[1px] w-full shrink-0 bg-gradient-to-r from-zinc-600 via-zinc-200 to-zinc-600" />
 
             {/* Titlebar */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 bg-zinc-900/90">
+            <div className="flex items-center justify-between shrink-0 px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-zinc-800 bg-zinc-900/90">
               <div className="flex items-center gap-2">
                 <span className="size-2.5 rounded-full bg-red-500/80"></span>
                 <span className="size-2.5 rounded-full bg-amber-400/80"></span>
@@ -410,9 +410,9 @@ export function Hero() {
             <div 
               ref={terminalBodyRef}
               data-lenis-prevent="true"
-              className="p-6 h-[calc(100%-50px)] overflow-y-auto overscroll-contain font-mono text-[13px] leading-relaxed select-text [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              className="p-4 sm:p-6 flex-1 min-h-0 overflow-y-auto overscroll-contain font-mono text-xs sm:text-[13px] leading-relaxed select-text break-words [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
             >
-              <div className="term-line mb-4" style={{ animationDelay: "1.6s" }}>
+              <div className="term-line mb-3 sm:mb-4" style={{ animationDelay: "1.6s" }}>
                 <span className="text-zinc-100 font-semibold">shaurya@dev</span>
                 <span className="text-zinc-500">:~$</span>{" "}
                 <span
@@ -423,14 +423,14 @@ export function Hero() {
                 </span>
               </div>
               <div
-                className="term-line mb-4 pl-0 text-zinc-400"
+                className="term-line mb-3 sm:mb-4 pl-0 text-zinc-400"
                 style={{ animationDelay: "2.4s" }}
               >
                 Shaurya Singh —{" "}
                 <span className="text-zinc-100 font-medium">Full-Stack Developer</span>
               </div>
 
-              <div className="term-line mb-4" style={{ animationDelay: "2.9s" }}>
+              <div className="term-line mb-3 sm:mb-4" style={{ animationDelay: "2.9s" }}>
                 <span className="text-zinc-100 font-semibold">shaurya@dev</span>
                 <span className="text-zinc-500">:~$</span>{" "}
                 <span
@@ -441,7 +441,7 @@ export function Hero() {
                 </span>
               </div>
               <div
-                className="term-line mb-4 pl-4 text-zinc-500"
+                className="term-line mb-3 sm:mb-4 pl-3 sm:pl-4 text-zinc-500"
                 style={{ animationDelay: "3.7s" }}
               >
                 <div>{"{"}</div>
@@ -462,7 +462,7 @@ export function Hero() {
                 <div>{"}"}</div>
               </div>
 
-              <div className="term-line mb-4" style={{ animationDelay: "4.2s" }}>
+              <div className="term-line mb-3 sm:mb-4" style={{ animationDelay: "4.2s" }}>
                 <span className="text-zinc-100 font-semibold">shaurya@dev</span>
                 <span className="text-zinc-500">:~$</span>{" "}
                 <span
@@ -473,7 +473,7 @@ export function Hero() {
                 </span>
               </div>
               <div
-                className="term-line mb-4 pl-0 text-zinc-200 font-medium"
+                className="term-line mb-3 sm:mb-4 pl-0 text-zinc-200 font-medium"
                 style={{ animationDelay: "5.0s" }}
               >
                 execos/&nbsp;&nbsp;kortex/&nbsp;&nbsp;slate/
@@ -532,9 +532,9 @@ export function Hero() {
                       placeholder="try asking anything"
                       spellCheck="false"
                       autoComplete="off"
-                      className="relative z-10 w-full bg-transparent border-none outline-none text-transparent caret-transparent font-mono text-[13px] placeholder:text-zinc-600"
+                      className="relative z-10 w-full bg-transparent border-none outline-none text-transparent caret-transparent font-mono text-xs sm:text-[13px] placeholder:text-zinc-600"
                     />
-                    <span className="absolute inset-0 flex items-center whitespace-pre font-mono text-[13px] text-zinc-100 pointer-events-none">
+                    <span className="absolute inset-0 flex items-center whitespace-pre font-mono text-xs sm:text-[13px] text-zinc-100 pointer-events-none">
                       {terminalValue}
                       <span className="cursor-block text-zinc-100">▌</span>
                     </span>
