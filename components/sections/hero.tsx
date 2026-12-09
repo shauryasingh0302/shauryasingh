@@ -384,22 +384,22 @@ export function Hero() {
           {/* Ambient glow behind terminal */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-3 rounded-xl bg-gradient-to-br from-primary/25 via-emerald-500/10 to-cyan-500/20 blur-2xl opacity-75"
+            className="pointer-events-none absolute -inset-3 rounded-xl bg-gradient-to-br from-white/10 via-transparent to-white/5 blur-2xl opacity-75"
           />
 
           <div
             ref={terminalContainerRef}
-            className="relative h-[440px] md:h-[500px] w-full rounded-lg border border-primary/40 bg-zinc-950/95 text-zinc-100 backdrop-blur-md overflow-hidden shadow-[0_24px_64px_-16px_rgba(0,0,0,0.7),0_0_36px_-10px_hsl(var(--primary)/0.28)]"
+            className="relative h-[440px] md:h-[500px] w-full rounded-lg border border-zinc-700/80 bg-zinc-950/95 text-zinc-100 backdrop-blur-md overflow-hidden shadow-[0_24px_64px_-16px_rgba(0,0,0,0.75),0_0_32px_-12px_rgba(255,255,255,0.12)]"
           >
             {/* Top accent gradient line */}
-            <div className="h-[2px] w-full bg-gradient-to-r from-primary via-emerald-400 to-cyan-400" />
+            <div className="h-[1px] w-full bg-gradient-to-r from-zinc-600 via-zinc-200 to-zinc-600" />
 
             {/* Titlebar */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 bg-zinc-900/90">
               <div className="flex items-center gap-2">
-                <span className="size-2.5 rounded-full bg-red-500 shadow-[0_0_6px_rgba(239,68,68,0.6)]"></span>
-                <span className="size-2.5 rounded-full bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.6)]"></span>
-                <span className="size-2.5 rounded-full bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]"></span>
+                <span className="size-2.5 rounded-full bg-red-500/80"></span>
+                <span className="size-2.5 rounded-full bg-amber-400/80"></span>
+                <span className="size-2.5 rounded-full bg-emerald-500/80"></span>
               </div>
               <span className="font-mono text-[11px] text-zinc-400 tracking-wide">
                 shaurya@dev:~
@@ -410,51 +410,51 @@ export function Hero() {
             <div 
               ref={terminalBodyRef}
               data-lenis-prevent="true"
-              className="p-6 h-[calc(100%-51px)] overflow-y-auto overscroll-contain font-mono text-[13px] leading-relaxed select-text [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+              className="p-6 h-[calc(100%-50px)] overflow-y-auto overscroll-contain font-mono text-[13px] leading-relaxed select-text [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
             >
               <div className="term-line mb-4" style={{ animationDelay: "1.6s" }}>
-                <span className="text-emerald-400 font-semibold">shaurya@dev</span>
+                <span className="text-zinc-100 font-semibold">shaurya@dev</span>
                 <span className="text-zinc-500">:~$</span>{" "}
                 <span
-                  className="term-type text-zinc-100"
+                  className="term-type text-zinc-200"
                   style={{ "--chars": "6ch", animationDuration: "0.4s", animationDelay: "2.0s" } as React.CSSProperties}
                 >
                   whoami
                 </span>
               </div>
               <div
-                className="term-line mb-4 pl-0 text-zinc-200"
+                className="term-line mb-4 pl-0 text-zinc-400"
                 style={{ animationDelay: "2.4s" }}
               >
                 Shaurya Singh —{" "}
-                <span className="text-cyan-400 font-medium">Full-Stack Developer</span>
+                <span className="text-zinc-100 font-medium">Full-Stack Developer</span>
               </div>
 
               <div className="term-line mb-4" style={{ animationDelay: "2.9s" }}>
-                <span className="text-emerald-400 font-semibold">shaurya@dev</span>
+                <span className="text-zinc-100 font-semibold">shaurya@dev</span>
                 <span className="text-zinc-500">:~$</span>{" "}
                 <span
-                  className="term-type text-zinc-100"
+                  className="term-type text-zinc-200"
                   style={{ "--chars": "12ch", animationDuration: "0.6s", animationDelay: "2.9s" } as React.CSSProperties}
                 >
                   cat now.json
                 </span>
               </div>
               <div
-                className="term-line mb-4 pl-4 text-zinc-400"
+                className="term-line mb-4 pl-4 text-zinc-500"
                 style={{ animationDelay: "3.7s" }}
               >
                 <div>{"{"}</div>
                 <div>
-                  {"  "}<span className="text-sky-300">{"\u0022building\u0022"}</span>:{" "}
-                  <span className="text-amber-300">
+                  {"  "}<span className="text-zinc-400">{"\u0022building\u0022"}</span>:{" "}
+                  <span className="text-zinc-100">
                     {"\u0022AI-integrated full-stack apps\u0022"}
                   </span>
                   ,
                 </div>
                 <div>
-                  {"  "}<span className="text-sky-300">{"\u0022exploring\u0022"}</span>: [
-                  <span className="text-amber-300">
+                  {"  "}<span className="text-zinc-400">{"\u0022exploring\u0022"}</span>: [
+                  <span className="text-zinc-100">
                     {"\u0022Vector DBs\u0022"}, {"\u0022Applied AI Applications\u0022"}
                   </span>
                   ]
@@ -463,17 +463,17 @@ export function Hero() {
               </div>
 
               <div className="term-line mb-4" style={{ animationDelay: "4.2s" }}>
-                <span className="text-emerald-400 font-semibold">shaurya@dev</span>
+                <span className="text-zinc-100 font-semibold">shaurya@dev</span>
                 <span className="text-zinc-500">:~$</span>{" "}
                 <span
-                  className="term-type text-zinc-100"
+                  className="term-type text-zinc-200"
                   style={{ "--chars": "12ch", animationDuration: "0.6s", animationDelay: "4.3s" } as React.CSSProperties}
                 >
                   ls projects/
                 </span>
               </div>
               <div
-                className="term-line mb-4 pl-0 text-cyan-400 font-medium"
+                className="term-line mb-4 pl-0 text-zinc-200 font-medium"
                 style={{ animationDelay: "5.0s" }}
               >
                 execos/&nbsp;&nbsp;kortex/&nbsp;&nbsp;slate/
@@ -487,11 +487,11 @@ export function Hero() {
                 {terminalHistory.map((entry, i) => (
                 <div key={i} className="mb-4">
                   <div className="flex gap-2 text-zinc-300">
-                    <span className="text-emerald-400 font-semibold">shaurya@dev:~$</span>
+                    <span className="text-zinc-100 font-semibold">shaurya@dev:~$</span>
                     <span>{entry.command}</span>
                   </div>
                   {entry.response && (
-                    <div className="mt-1 text-zinc-200 whitespace-pre-wrap pl-2 border-l-2 border-emerald-500/40 ml-1">
+                    <div className="mt-1 text-zinc-300 whitespace-pre-wrap pl-2 border-l-2 border-zinc-700 ml-1">
                       <TerminalResponse 
                         text={entry.response} 
                         onUpdate={scrollToBottom} 
@@ -514,14 +514,14 @@ export function Hero() {
                           e.stopPropagation();
                           submitTerminalCommand(chip);
                         }}
-                        className="px-2 py-0.5 text-[11px] font-mono rounded border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-400 transition-colors cursor-pointer"
+                        className="px-2 py-0.5 text-[11px] font-mono rounded border border-zinc-700 bg-zinc-900/80 text-zinc-300 hover:bg-zinc-800 hover:text-zinc-100 hover:border-zinc-500 transition-colors cursor-pointer"
                       >
                         {chip}
                       </button>
                     ))}
                   </div>
                   <div className="flex gap-2 items-center text-zinc-400 mt-2">
-                    <span className="text-emerald-400 font-semibold shrink-0">shaurya@dev:~$</span>
+                    <span className="text-zinc-100 font-semibold shrink-0">shaurya@dev:~$</span>
                   <div className="relative flex-1 min-h-[1em]">
                     <input
                       ref={terminalInputRef}
@@ -536,7 +536,7 @@ export function Hero() {
                     />
                     <span className="absolute inset-0 flex items-center whitespace-pre font-mono text-[13px] text-zinc-100 pointer-events-none">
                       {terminalValue}
-                      <span className="cursor-block text-emerald-400">▌</span>
+                      <span className="cursor-block text-zinc-100">▌</span>
                     </span>
                   </div>
                   </div>
